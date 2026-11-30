@@ -1,22 +1,22 @@
 //! Try the styling generator from the terminal.
 //!
-//!     export FIREWORKS_API_KEY=fw_...
+//!     export TOGETHER_API_KEY=tgp_...
 //!     style-try "yeah so i was thinking maybe we could look at the eval set"
 //!     echo "um so like can you check the tone dimension" | style-try
 //!
 //! Prints the styled rewrite to stdout; model + latency go to stderr.
-//! Override the model with FIREWORKS_MODEL.
+//! Override the model with TOGETHER_MODEL.
 
 use std::io::{self, Read};
 use std::process::ExitCode;
 
-use screamer_styling::{FireworksGenerator, StyleContext, StyleGenerator};
+use screamer_styling::{TogetherGenerator, StyleContext, StyleGenerator};
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|a| a == "-h" || a == "--help") {
         eprintln!("usage: style-try \"<dictated text>\"   (or pipe text on stdin)");
-        eprintln!("env: FIREWORKS_API_KEY (required), FIREWORKS_MODEL (optional)");
+        eprintln!("env: TOGETHER_API_KEY (required), TOGETHER_MODEL (optional)");
         return ExitCode::SUCCESS;
     }
 
@@ -36,11 +36,11 @@ fn main() -> ExitCode {
         return ExitCode::from(2);
     }
 
-    let generator = match FireworksGenerator::from_env() {
+    let generator = match TogetherGenerator::from_env() {
         Ok(g) => g,
         Err(err) => {
             eprintln!("error: {err}");
-            eprintln!("set it with: export FIREWORKS_API_KEY=fw_...");
+            eprintln!("set it with: export TOGETHER_API_KEY=tgp_...");
             return ExitCode::FAILURE;
         }
     };

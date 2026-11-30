@@ -1,12 +1,12 @@
-//! Turn a Screamer telemetry directory into a Fireworks SFT dataset.
+//! Turn a Screamer telemetry directory into a Together.ai SFT dataset.
 //!
 //!     finetune-export <telemetry-dir> [--no-system-prompt] [--max-edit-ratio F] > sft.jsonl
 //!
-//! Emits one JSON line per labeled dictation in Fireworks' supervised
+//! Emits one JSON line per labeled dictation in Together.ai' supervised
 //! fine-tuning chat format: a `messages` array of system (the current styling
 //! `SYSTEM_PROMPT`, so training matches inference), user (the raw transcript),
 //! and assistant (the final text you settled on). Only the assistant turn is
-//! trained; Fireworks masks system/user from the loss.
+//! trained; Together.ai masks system/user from the loss.
 //!
 //! The target is `settled_text` — what you actually kept — which is the
 //! strongest "what I wanted" signal the telemetry captures. Rows without a
@@ -14,7 +14,7 @@
 //! `--max-edit-ratio` of the words (likely a bad label) are dropped, and
 //! identical (raw, settled) pairs are de-duplicated.
 //!
-//! DPO is not emitted yet: when Fireworks' preference line format is confirmed,
+//! DPO is not emitted yet: when Together.ai' preference line format is confirmed,
 //! `settled_text` vs `pasted_text` (where they differ) is the natural
 //! chosen/rejected source.
 
@@ -189,7 +189,7 @@ fn main() -> ExitCode {
         if system { "included" } else { "omitted" }
     );
     if written < 3 {
-        eprintln!("warning: Fireworks SFT needs at least 3 examples; train has {written}.");
+        eprintln!("warning: Together.ai SFT needs at least 3 examples; train has {written}.");
     }
 
     ExitCode::SUCCESS

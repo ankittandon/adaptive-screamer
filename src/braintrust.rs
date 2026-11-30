@@ -53,7 +53,7 @@ pub fn key_file_path() -> PathBuf {
 
 /// The Braintrust key: `BRAINTRUST_API_KEY` if set, else the key file. A
 /// double-clicked app does not inherit the shell env, so the file is the
-/// reliable path (same pattern as the Fireworks key in `styling.rs`).
+/// reliable path (same pattern as the Together.ai key in `styling.rs`).
 fn resolve_api_key() -> Option<String> {
     if let Ok(k) = std::env::var("BRAINTRUST_API_KEY") {
         let k = k.trim().to_string();

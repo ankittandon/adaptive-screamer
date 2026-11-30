@@ -1,15 +1,15 @@
-"""Generate styled text from a Fireworks model on a held-out set and print the
+"""Generate styled text from a Together.ai model on a held-out set and print the
 averaged slop / intent / quality — the before/after number for the demo.
 
 The Eval Protocol test (test_styling_ab.py) is the dashboard-native version;
 this is the terminal report. Same styling system prompt, same scorers.
 
     python ab_report.py --dataset /tmp/styling_eval.jsonl \
-      --model accounts/fireworks/models/qwen3-8b                 # baseline
+      --model Qwen/Qwen3.5-9B                 # baseline
     python ab_report.py --dataset /tmp/styling_eval.jsonl \
       --model accounts/<acct>/models/screamer-styling-v1         # tuned
 
-Needs FIREWORKS_API_KEY (or ~/Library/Application Support/Screamer/fireworks.key).
+Needs TOGETHER_API_KEY (or ~/Library/Application Support/Screamer/together.key).
 """
 
 import argparse
@@ -23,7 +23,7 @@ from scorers.judge import judge_intent, judge_quality, resolve_key
 from scorers.slop import slop_score
 from test_styling_ab import SYSTEM_PROMPT  # reuse the one styling prompt
 
-ENDPOINT = "https://api.fireworks.ai/inference/v1/chat/completions"
+ENDPOINT = "https://api.together.xyz/v1/chat/completions"
 
 
 def style(key: str, model: str, raw: str) -> str:
@@ -31,6 +31,7 @@ def style(key: str, model: str, raw: str) -> str:
         "model": model,
         "temperature": 0.3,
         "max_tokens": 1024,
+        "reasoning": {"enabled": False},  # Together: reasoning is ON by default and eats max_tokens
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": raw},
@@ -49,7 +50,7 @@ def style(key: str, model: str, raw: str) -> str:
 def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--dataset", required=True)
-    p.add_argument("--model", help="Fireworks model id to generate from (not the litellm prefix)")
+    p.add_argument("--model", help="Together.ai model id to generate from (not the litellm prefix)")
     p.add_argument(
         "--stored",
         action="store_true",
@@ -64,7 +65,7 @@ def main() -> int:
 
     key = resolve_key()
     if not key:
-        print("no Fireworks key", file=sys.stderr)
+        print("no Together.ai key", file=sys.stderr)
         return 2
 
     rows = [json.loads(l) for l in open(args.dataset) if l.strip()]

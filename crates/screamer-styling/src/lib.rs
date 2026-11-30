@@ -1,9 +1,9 @@
 //! Styling generator: rewrite raw dictation into clean written text while
-//! preserving meaning. This crate is the cloud (Fireworks) prototype of the
+//! preserving meaning. This crate is the cloud (Together.ai) prototype of the
 //! `StyleGenerator` trait described in `docs/styling-layer-spec.md`.
 //!
 //! It is self-contained (no macOS or app dependencies) so it can be exercised
-//! from the `style-try` CLI. The API key is read from the `FIREWORKS_API_KEY`
+//! from the `style-try` CLI. The API key is read from the `TOGETHER_API_KEY`
 //! environment variable and is never logged.
 
 use std::fmt;
@@ -14,13 +14,13 @@ pub use gate::{assess, GateConfig, GateDecision};
 mod slop;
 pub use slop::{slop_analyze, slop_score, SlopBreakdown};
 
-const DEFAULT_MODEL: &str = "accounts/fireworks/models/deepseek-v4p1-flash-1017";
-const DEFAULT_ENDPOINT: &str = "https://api.fireworks.ai/inference/v1/chat/completions";
+const DEFAULT_MODEL: &str = "deepseek-ai/DeepSeek-V4.1-Flash-1017";
+const DEFAULT_ENDPOINT: &str = "https://api.together.xyz/v1/chat/completions";
 const DEFAULT_TIMEOUT: Duration = Duration::from_secs(20);
 
 /// Domain terms the speaker uses, so the model can fix clear mis-transcriptions
 /// (e.g. "stylus tick layer" → "stylistic layer", "in light" → "inline",
-/// "super whisper" → "Superwhisper"). Extend at runtime with `FIREWORKS_GLOSSARY`
+/// "super whisper" → "Superwhisper"). Extend at runtime with `TOGETHER_GLOSSARY`
 /// (comma-separated).
 const DEFAULT_GLOSSARY: &[&str] = &[
     "Screamer",
@@ -32,7 +32,7 @@ const DEFAULT_GLOSSARY: &[&str] = &[
     "styling layer",
     "overlay",
     "clipboard",
-    "Fireworks",
+    "Together.ai",
     "on-device",
     "eval set",
     "fine-tuning",
@@ -70,7 +70,7 @@ pub enum StyleError {
 impl fmt::Display for StyleError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            StyleError::MissingApiKey => write!(f, "FIREWORKS_API_KEY is not set"),
+            StyleError::MissingApiKey => write!(f, "TOGETHER_API_KEY is not set"),
             StyleError::Http(msg) => write!(f, "request failed: {msg}"),
             StyleError::Parse(msg) => write!(f, "could not parse response: {msg}"),
         }
@@ -126,7 +126,7 @@ it does not belong:\n{}",
     )
 }
 
-pub struct FireworksGenerator {
+pub struct TogetherGenerator {
     api_key: String,
     model: String,
     endpoint: String,
@@ -135,22 +135,22 @@ pub struct FireworksGenerator {
     glossary: Vec<String>,
 }
 
-impl FireworksGenerator {
+impl TogetherGenerator {
     /// Build from an already-resolved API key. Model, endpoint, and glossary are
     /// still taken from the environment (with defaults). The GUI app uses this
     /// because a double-clicked app does not inherit the shell's env.
     pub fn new(api_key: String) -> Self {
-        let model = std::env::var("FIREWORKS_MODEL")
+        let model = std::env::var("TOGETHER_MODEL")
             .ok()
             .filter(|m| !m.trim().is_empty())
             .unwrap_or_else(|| DEFAULT_MODEL.to_string());
-        let endpoint = std::env::var("FIREWORKS_ENDPOINT")
+        let endpoint = std::env::var("TOGETHER_ENDPOINT")
             .ok()
             .filter(|e| !e.trim().is_empty())
             .unwrap_or_else(|| DEFAULT_ENDPOINT.to_string());
 
         let mut glossary: Vec<String> = DEFAULT_GLOSSARY.iter().map(|s| s.to_string()).collect();
-        if let Ok(extra) = std::env::var("FIREWORKS_GLOSSARY") {
+        if let Ok(extra) = std::env::var("TOGETHER_GLOSSARY") {
             for term in extra.split(',').map(str::trim).filter(|t| !t.is_empty()) {
                 glossary.push(term.to_string());
             }
@@ -166,10 +166,10 @@ impl FireworksGenerator {
         }
     }
 
-    /// Build from the environment: `FIREWORKS_API_KEY` (required),
-    /// `FIREWORKS_MODEL`, `FIREWORKS_ENDPOINT`, `FIREWORKS_GLOSSARY` (optional).
+    /// Build from the environment: `TOGETHER_API_KEY` (required),
+    /// `TOGETHER_MODEL`, `TOGETHER_ENDPOINT`, `TOGETHER_GLOSSARY` (optional).
     pub fn from_env() -> Result<Self, StyleError> {
-        let api_key = std::env::var("FIREWORKS_API_KEY")
+        let api_key = std::env::var("TOGETHER_API_KEY")
             .ok()
             .filter(|k| !k.trim().is_empty())
             .ok_or(StyleError::MissingApiKey)?;
@@ -181,7 +181,7 @@ impl FireworksGenerator {
     }
 }
 
-impl StyleGenerator for FireworksGenerator {
+impl StyleGenerator for TogetherGenerator {
     fn style(&self, raw: &str, _ctx: &StyleContext) -> Result<Option<StyleResult>, StyleError> {
         let raw = raw.trim();
         if raw.is_empty() {
@@ -192,6 +192,9 @@ impl StyleGenerator for FireworksGenerator {
             "model": self.model,
             "temperature": self.temperature,
             "max_tokens": 1024,
+            // Together reasoning models think by default; the thinking eats max_tokens
+            // (content comes back null) and adds seconds of latency. Not needed here.
+            "reasoning": { "enabled": false },
             "messages": [
                 { "role": "system", "content": build_system_prompt(&self.glossary) },
                 { "role": "user", "content": raw }
@@ -302,9 +305,9 @@ mod tests {
 
     #[test]
     fn missing_key_is_reported() {
-        if std::env::var("FIREWORKS_API_KEY").is_err() {
+        if std::env::var("TOGETHER_API_KEY").is_err() {
             assert!(matches!(
-                FireworksGenerator::from_env(),
+                TogetherGenerator::from_env(),
                 Err(StyleError::MissingApiKey)
             ));
         }

@@ -3,20 +3,20 @@ the held-out inputs, then score slop / intent / quality.
 
 Unlike test_styling.py (which scores *stored* traces with NoOp), this actually
 *generates* — it runs each raw transcript through the styling system prompt on a
-Fireworks model via a single-turn rollout, so you can compare a baseline model
+Together.ai model via a single-turn rollout, so you can compare a baseline model
 against the fine-tuned one on data neither trained on.
 
 Dataset: the held-out ExportRow JSONL from `finetune-export --eval-out`
 (SCREAMER_AB_DATASET; defaults to the synthetic sample so it runs anywhere).
 
 Models: comma-separated litellm ids in SCREAMER_AB_MODELS, e.g.
-  baseline: fireworks_ai/accounts/fireworks/models/qwen3-8b
-  tuned:    fireworks_ai/accounts/<acct>/models/screamer-styling-v1
-EP runs each and the Pivot view compares them. Needs FIREWORKS_API_KEY for both
+  baseline: together_ai/Qwen/Qwen3.5-9B
+  tuned:    together_ai/<your-org>/screamer-styling-v1
+EP runs each and the Pivot view compares them. Needs TOGETHER_API_KEY for both
 generation and the judges.
 
     SCREAMER_AB_DATASET=/tmp/styling_eval.jsonl \
-    SCREAMER_AB_MODELS=fireworks_ai/accounts/fireworks/models/qwen3-8b \
+    SCREAMER_AB_MODELS=together_ai/Qwen/Qwen3.5-9B \
     pytest -q test_styling_ab.py
 """
 
@@ -37,7 +37,7 @@ DATASET = os.environ.get(
 MODELS = [
     m.strip()
     for m in os.environ.get(
-        "SCREAMER_AB_MODELS", "fireworks_ai/accounts/fireworks/models/qwen3-8b"
+        "SCREAMER_AB_MODELS", "together_ai/Qwen/Qwen3.5-9B"
     ).split(",")
     if m.strip()
 ]
@@ -103,7 +103,7 @@ def _user(row: EvaluationRow) -> str:
 @evaluation_test(
     input_dataset=[DATASET],
     dataset_adapter=prompt_adapter,
-    completion_params=[{"model": m, "temperature": 0.3, "max_tokens": 1024} for m in MODELS],
+    completion_params=[{"model": m, "temperature": 0.3, "max_tokens": 1024, "reasoning": {"enabled": False}} for m in MODELS],
     rollout_processor=SingleTurnRolloutProcessor(),
     mode="pointwise",
     passed_threshold=0.0,

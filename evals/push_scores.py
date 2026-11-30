@@ -8,8 +8,8 @@ the text/audio the app's sink already shipped.
 
 Scores pushed (all 0..1, higher is better):
 - `slop`            — rules-based, always computed (free, offline).
-- `intent_fidelity` — LLM judge, only with --judges and a Fireworks key.
-- `quality`         — LLM judge, only with --judges and a Fireworks key.
+- `intent_fidelity` — LLM judge, only with --judges and a Together.ai key.
+- `quality`         — LLM judge, only with --judges and a Together.ai key.
 
 Usage:
     screamer-push-scores --dataset export.jsonl [--judges] [--limit N] [--dry-run]
@@ -21,7 +21,7 @@ real export, not the synthetic sample, when pushing for real.
 Config: Braintrust key from BRAINTRUST_API_KEY or
 `~/Library/Application Support/Screamer/braintrust.key`; project from
 BRAINTRUST_PROJECT (default below); endpoint from BRAINTRUST_ENDPOINT. The
-judges additionally need a Fireworks key (see scorers/judge.py).
+judges additionally need a Together.ai key (see scorers/judge.py).
 """
 
 from __future__ import annotations
@@ -98,7 +98,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         or str(Path(__file__).parent / "data" / "sample.jsonl"),
         help="ExportRow JSONL (ids must match Braintrust rows).",
     )
-    p.add_argument("--judges", action="store_true", help="also run the LLM judges (needs a Fireworks key)")
+    p.add_argument("--judges", action="store_true", help="also run the LLM judges (needs a Together.ai key)")
     p.add_argument("--limit", type=int, default=None, help="only the first N rows")
     p.add_argument("--project", default=DEFAULT_PROJECT)
     p.add_argument("--endpoint", default=DEFAULT_ENDPOINT)

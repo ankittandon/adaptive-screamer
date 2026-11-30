@@ -7,12 +7,12 @@ Three arms, same inputs (data/styling_eval.jsonl):
   A3  ours: deepseek-flash + our anti-slop harness        — what Screamer ships
 
 Each styled output is scored on slop/1k (rules), intent fidelity + writing
-quality (neutral qwen-max judge), plus latency and total tokens (cost proxy).
+quality (neutral judge model), plus latency and total tokens (cost proxy).
 Writes results/styling_headtohead.jsonl (one row per example per arm).
 
     python styling_headtohead.py [--limit N] [--workers 8]
 
-All on Fireworks (styling models + judge). Key: FIREWORKS_API_KEY or app key file.
+All on Together.ai (styling models + judge). Key: TOGETHER_API_KEY or app key file.
 """
 
 import argparse
@@ -29,15 +29,15 @@ sys.path.insert(0, "scorers")
 from slop import slop_score  # noqa: E402
 from judge import INTENT_SYSTEM, QUALITY_SYSTEM, _parse_score  # noqa: E402
 
-ENDPOINT = "https://api.fireworks.ai/inference/v1/chat/completions"
-FRONTIER = "accounts/fireworks/models/kimi-k3"
+ENDPOINT = "https://api.together.xyz/v1/chat/completions"
+FRONTIER = "moonshotai/Kimi-K3"
 # Ours: deepseek-flash (small, strong instruction-following) is the shipped model.
-# We tried NVIDIA Nemotron for the NVIDIA track: nemotron-3-ultra isn't tunable
-# (FP4), and the tunable nemotron-lightning couldn't be fine-tuned because
-# Fireworks dataset uploads are disabled on this account (documented friction).
+# History: on Fireworks we couldn't fine-tune NVIDIA Nemotron (dataset uploads were
+# disabled on that account), so the tuned models were trained off-platform on Modal.
 # Prompt-only, Nemotron ties the naive baseline on slop (see results/styling_nemotron).
-OURS = "accounts/fireworks/models/deepseek-v4p1-flash-1017"
-JUDGE = "accounts/fireworks/models/qwen3p8-max"
+# On Together, dataset upload works: see styling_sft_together.py.
+OURS = "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+JUDGE = "zai-org/GLM-5.3-Flash"  # Qwen4-Max etc. are third-party-served and 400 unless data sharing is enabled
 
 NAIVE_PROMPT = (
     "Clean up this speech-to-text dictation into polished written text. "
@@ -61,10 +61,10 @@ Rules:
 
 
 def _key():
-    k = os.environ.get("FIREWORKS_API_KEY", "").strip()
+    k = os.environ.get("TOGETHER_API_KEY", "").strip()
     if k:
         return k
-    return (Path.home() / "Library/Application Support/Screamer/fireworks.key").read_text().strip()
+    return (Path.home() / "Library/Application Support/Screamer/together.key").read_text().strip()
 
 
 KEY = _key()
@@ -90,6 +90,7 @@ def _call(model, system, user, max_tokens=1024, temperature=0.3):
         headers={"Authorization": f"Bearer {KEY}", "Content-Type": "application/json"},
         json={
             "model": model, "temperature": temperature, "max_tokens": max_tokens,
+            "reasoning": {"enabled": False},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
         },
         timeout=180,
@@ -109,7 +110,9 @@ def _judge(system, raw, styled):
                               max_tokens=1024, temperature=0.0)
         parsed = _parse_score(content)
         return parsed[0] if parsed else None
-    except Exception:
+    except Exception as e:
+        # Don't fail silently: a blocked judge model used to just yield null scores.
+        print(f"[judge error] {JUDGE}: {str(e)[:120]}", file=sys.stderr)
         return None
 
 
