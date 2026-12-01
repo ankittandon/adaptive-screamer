@@ -10,8 +10,8 @@ synthetic sample is used so the suite runs anywhere.
 
 Metrics:
 - `test_styled_slop` — rules-based, offline, deterministic (slop detector).
-- `test_intent_fidelity`, `test_quality` — Fireworks LLM judges (scorers/judge.py).
-  They run only when a Fireworks key is available; with none the rows come back
+- `test_intent_fidelity`, `test_quality` — Together.ai LLM judges (scorers/judge.py).
+  They run only when a Together.ai key is available; with none the rows come back
   invalid so a keyless run (e.g. CI) degrades gracefully instead of failing.
 
     cd evals && pip install -e . && pytest
@@ -87,8 +87,8 @@ def test_styled_slop(row: EvaluationRow) -> EvaluationRow:
 
 # ---------------------------------------------------------------------------
 # LLM judges. The two metrics that matter most — did the rewrite keep the
-# speaker's meaning, and is it actually good writing — are scored by a Fireworks
-# judge (scorers/judge.py). They run only when a Fireworks key is available; with
+# speaker's meaning, and is it actually good writing — are scored by a Together.ai
+# judge (scorers/judge.py). They run only when a Together.ai key is available; with
 # no key the rows come back invalid so a keyless run (e.g. CI) degrades
 # gracefully. passed_threshold is 0.0 for now (informational): the scores are
 # real, but we have not gathered enough runs to set a meaningful gate — raise it
@@ -106,7 +106,7 @@ def test_styled_slop(row: EvaluationRow) -> EvaluationRow:
 def test_intent_fidelity(row: EvaluationRow) -> EvaluationRow:
     """Does the styled text preserve the speaker's meaning and intent?
 
-    Fireworks judge comparing raw (user) vs styled (assistant). See judge.py.
+    Together.ai judge comparing raw (user) vs styled (assistant). See judge.py.
     """
     raw = _text(row, "user")
     styled = _text(row, "assistant")
@@ -129,7 +129,7 @@ def test_intent_fidelity(row: EvaluationRow) -> EvaluationRow:
 def test_quality(row: EvaluationRow) -> EvaluationRow:
     """Is the styled text genuinely good writing (clear, tight, not AI-sloppy)?
 
-    Fireworks judge scoring the styled (assistant) text against the original. See
+    Together.ai judge scoring the styled (assistant) text against the original. See
     judge.py.
     """
     raw = _text(row, "user")

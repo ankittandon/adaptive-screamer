@@ -4,9 +4,9 @@ per line). Run once; the set is committed so the benchmark is reproducible.
 
     python generate_styling_eval.py [--n-per 5]
 
-Uses a small fast Fireworks model (deepseek-flash) only to *author varied inputs*
+Uses a small fast Together.ai model (deepseek-flash) only to *author varied inputs*
 — the inputs are then styled by every arm of the benchmark, so authoring-model
-choice doesn't bias the comparison. Key: FIREWORKS_API_KEY or the app key file.
+choice doesn't bias the comparison. Key: TOGETHER_API_KEY or the app key file.
 """
 
 import argparse
@@ -17,8 +17,8 @@ from pathlib import Path
 
 import requests
 
-ENDPOINT = "https://api.fireworks.ai/inference/v1/chat/completions"
-GEN_MODEL = "accounts/fireworks/models/deepseek-v4p1-flash-1017"
+ENDPOINT = "https://api.together.xyz/v1/chat/completions"
+GEN_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash-1017"
 
 SCENARIOS = [
     "a work email to a colleague", "a slack message to your team",
@@ -44,10 +44,10 @@ SYS = (
 
 
 def _key():
-    k = os.environ.get("FIREWORKS_API_KEY", "").strip()
+    k = os.environ.get("TOGETHER_API_KEY", "").strip()
     if k:
         return k
-    return (Path.home() / "Library/Application Support/Screamer/fireworks.key").read_text().strip()
+    return (Path.home() / "Library/Application Support/Screamer/together.key").read_text().strip()
 
 
 def gen_one(args):
@@ -60,6 +60,7 @@ def gen_one(args):
                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
                 json={
                     "model": GEN_MODEL, "temperature": 1.0, "max_tokens": 600,
+                    "reasoning": {"enabled": False},
                     "messages": [
                         {"role": "system", "content": SYS},
                         {"role": "user", "content": f"Scenario: {scenario}."},

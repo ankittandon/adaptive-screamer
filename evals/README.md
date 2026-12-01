@@ -8,7 +8,7 @@ model — so they run offline and deterministically.
 
 - `scorers/slop.py` — Python port of the Rust slop detector
   (`crates/screamer-styling/src/slop.rs`). Keep the two in sync.
-- `scorers/judge.py` — Fireworks LLM judges for intent fidelity and writing
+- `scorers/judge.py` — Together.ai LLM judges for intent fidelity and writing
   quality (temperature 0, returns a 0..1 score + reason).
 - `adapter.py` — turns a telemetry `ExportRow` into an EP `EvaluationRow`
   (`user` = raw transcript, `assistant` = pasted/styled text, `ground_truth` =
@@ -20,7 +20,7 @@ model — so they run offline and deterministically.
     meaning and intent (claims, speech act, hedging)?
   - `test_quality` — LLM judge: is the styled text genuinely good writing
     (clear, tight, not AI-sloppy)?
-  - The two judges run only when a Fireworks key is available; with none the
+  - The two judges run only when a Together.ai key is available; with none the
     rows come back invalid (the run still completes). They are informational for
     now (`passed_threshold=0.0`) — the scores are real, but we haven't gathered
     enough to set a meaningful gate.
@@ -33,16 +33,16 @@ model — so they run offline and deterministically.
 ```bash
 cd evals
 pip install -e .
-pytest                          # whole suite (judges run if a Fireworks key is set)
+pytest                          # whole suite (judges run if a Together.ai key is set)
 pytest test_slop_parity.py      # just the slop port check (no EP install needed)
 pytest test_styling.py::test_styled_slop   # offline eval only (what CI runs)
 ```
 
-The LLM judges read a Fireworks key from `FIREWORKS_API_KEY`, or the app's key
-file at `~/Library/Application Support/Screamer/fireworks.key`. Override the
-judge model with `FIREWORKS_JUDGE_MODEL`. CI runs only the offline slop eval; the
-judges call Fireworks (key + network + cost), so they run locally. Note that
-judging a real export sends that dictation text to Fireworks — the same provider
+The LLM judges read a Together.ai key from `TOGETHER_API_KEY`, or the app's key
+file at `~/Library/Application Support/Screamer/together.key`. Override the
+judge model with `TOGETHER_JUDGE_MODEL`. CI runs only the offline slop eval; the
+judges call Together.ai (key + network + cost), so they run locally. Note that
+judging a real export sends that dictation text to Together.ai — the same provider
 the styling layer already uses; the committed sample is synthetic.
 
 ## Point it at your real data
@@ -67,7 +67,7 @@ rows (by record id), so they sit alongside the text and audio the app shipped:
 ```bash
 # slop only (free, offline scoring; still writes to Braintrust)
 screamer-push-scores --dataset my_traces.jsonl
-# add the LLM judges (needs a Fireworks key)
+# add the LLM judges (needs a Together.ai key)
 screamer-push-scores --dataset my_traces.jsonl --judges
 # preview without sending
 screamer-push-scores --dataset my_traces.jsonl --dry-run

@@ -9,7 +9,7 @@
 use crate::config::Config;
 use crate::logging;
 use screamer_styling::{
-    assess, FireworksGenerator, GateConfig, GateDecision, StyleContext, StyleGenerator,
+    assess, TogetherGenerator, GateConfig, GateDecision, StyleContext, StyleGenerator,
 };
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -52,22 +52,22 @@ pub fn offer_revert(
 }
 
 pub struct StylingEngine {
-    generator: Arc<FireworksGenerator>,
+    generator: Arc<TogetherGenerator>,
     gate: GateConfig,
 }
 
-/// `~/Library/Application Support/Screamer/fireworks.key`
+/// `~/Library/Application Support/Screamer/together.key`
 pub fn key_file_path() -> PathBuf {
     dirs::config_dir()
         .unwrap_or_else(|| PathBuf::from("~"))
         .join("Screamer")
-        .join("fireworks.key")
+        .join("together.key")
 }
 
-/// The Fireworks key: `FIREWORKS_API_KEY` if set, else the key file. A double-
+/// The Together.ai key: `TOGETHER_API_KEY` if set, else the key file. A double-
 /// clicked app does not inherit the shell env, so the file is the reliable path.
 fn resolve_api_key() -> Option<String> {
-    if let Ok(k) = std::env::var("FIREWORKS_API_KEY") {
+    if let Ok(k) = std::env::var("TOGETHER_API_KEY") {
         let k = k.trim().to_string();
         if !k.is_empty() {
             return Some(k);
@@ -88,13 +88,13 @@ pub fn init(config: &Config) -> Option<Arc<StylingEngine>> {
         Some(k) => k,
         None => {
             eprintln!(
-                "[screamer] Styling disabled: no Fireworks API key. Set FIREWORKS_API_KEY or write it to {}",
+                "[screamer] Styling disabled: no Together.ai API key. Set TOGETHER_API_KEY or write it to {}",
                 key_file_path().display()
             );
             return None;
         }
     };
-    let generator = Arc::new(FireworksGenerator::new(key));
+    let generator = Arc::new(TogetherGenerator::new(key));
     eprintln!(
         "[screamer] Styling on: model {} (card {}s)",
         generator.model(),

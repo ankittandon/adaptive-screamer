@@ -1,4 +1,4 @@
-"""Fireworks LLM judges for the two metrics a rules pass can't capture: whether
+"""Together.ai LLM judges for the two metrics a rules pass can't capture: whether
 the styled rewrite preserved the speaker's intent, and whether it is genuinely
 good writing.
 
@@ -6,12 +6,12 @@ Both compare the raw transcript (what the speaker said) with the styled text
 (what the layer pasted) and return a score in 0..1 plus a one-line reason. The
 judge model is called at temperature 0 for stability.
 
-Key resolution mirrors the app: `FIREWORKS_API_KEY`, else the key file at
-`~/Library/Application Support/Screamer/fireworks.key`. With no key available the
+Key resolution mirrors the app: `TOGETHER_API_KEY`, else the key file at
+`~/Library/Application Support/Screamer/together.key`. With no key available the
 judges return `valid=False` so a run (e.g. CI) degrades gracefully instead of
 failing.
 
-Note: judging real exported dictations sends that text to Fireworks — the same
+Note: judging real exported dictations sends that text to Together.ai — the same
 provider that already processes your dictation in the styling layer. The
 committed sample data is synthetic.
 """
@@ -27,9 +27,9 @@ from typing import Optional
 
 import requests
 
-ENDPOINT = "https://api.fireworks.ai/inference/v1/chat/completions"
+ENDPOINT = "https://api.together.xyz/v1/chat/completions"
 DEFAULT_JUDGE_MODEL = os.environ.get(
-    "FIREWORKS_JUDGE_MODEL", "accounts/fireworks/models/deepseek-v4p1-flash-1017"
+    "TOGETHER_JUDGE_MODEL", "deepseek-ai/DeepSeek-V4.1-Flash-1017"
 )
 _TIMEOUT = 30
 
@@ -47,12 +47,12 @@ def _key_file() -> Path:
         / "Library"
         / "Application Support"
         / "Screamer"
-        / "fireworks.key"
+        / "together.key"
     )
 
 
 def resolve_key() -> Optional[str]:
-    env = os.environ.get("FIREWORKS_API_KEY", "").strip()
+    env = os.environ.get("TOGETHER_API_KEY", "").strip()
     if env:
         return env
     try:
@@ -85,7 +85,7 @@ def _parse_score(text: str) -> Optional[tuple[float, str]]:
 def _call(system: str, user: str, model: str) -> Judgment:
     key = resolve_key()
     if not key:
-        return Judgment(0.0, "no Fireworks key (set FIREWORKS_API_KEY)", valid=False)
+        return Judgment(0.0, "no Together.ai key (set TOGETHER_API_KEY)", valid=False)
     try:
         resp = requests.post(
             ENDPOINT,
@@ -97,6 +97,7 @@ def _call(system: str, user: str, model: str) -> Judgment:
                 "model": model,
                 "temperature": 0.0,
                 "max_tokens": 300,
+                "reasoning": {"enabled": False},
                 "messages": [
                     {"role": "system", "content": system},
                     {"role": "user", "content": user},

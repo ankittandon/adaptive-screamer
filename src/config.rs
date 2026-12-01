@@ -81,7 +81,7 @@ pub struct Config {
     #[serde(default)]
     pub fix_hotkey: String,
     /// Opt-in: after dictation, offer a styled rewrite via the cloud styling
-    /// model (requires a Fireworks API key). Default off.
+    /// model (requires a Together.ai API key). Default off.
     #[serde(default)]
     pub styling_enabled: bool,
     /// How long the styling suggestion card stays up before it is dismissed.

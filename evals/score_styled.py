@@ -4,7 +4,7 @@ Modal — this scores the returned text with the same metrics as the live runner
 
     python score_styled.py <styled.jsonl> <arm_label> <out.jsonl> [--workers 8]
 
-<styled.jsonl> rows: {id, raw, styled}. Judges run on Fireworks (inference is not
+<styled.jsonl> rows: {id, raw, styled}. Judges run on Together.ai (inference is not
 blocked — only dataset uploads are).
 """
 

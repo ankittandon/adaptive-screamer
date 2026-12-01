@@ -46,5 +46,5 @@ jobs:
 
       - name: Run the offline slop eval on the sample dataset
         # Only the rules-based slop eval runs in CI. The intent/quality judges
-        # call Fireworks (need a key + network), so they run locally, not here.
+        # call Together.ai (need a key + network), so they run locally, not here.
         run: pytest -q "test_styling.py::test_styled_slop"

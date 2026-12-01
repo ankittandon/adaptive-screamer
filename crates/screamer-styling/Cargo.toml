@@ -4,7 +4,7 @@ version = "1.0.0"
 edition = "2021"
 license = "MIT"
 publish = false
-description = "Cloud styling generator (Fireworks) that rewrites dictation into clean written text, preserving meaning."
+description = "Cloud styling generator (Together.ai) that rewrites dictation into clean written text, preserving meaning."
 
 [lib]
 name = "screamer_styling"

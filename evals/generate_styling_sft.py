@@ -1,6 +1,6 @@
 """Build the anti-slop SFT dataset for fine-tuning Nemotron: fresh raw dictations
 (disjoint from the eval set) paired with clean "gold" rewrites produced by a
-strong harness model. Writes data/styling_sft.jsonl in Fireworks chat format.
+strong harness model. Writes data/styling_sft.jsonl in Together.ai chat format.
 
     python generate_styling_sft.py [--n-per 16]
 
@@ -22,8 +22,8 @@ import requests
 from generate_styling_eval import SCENARIOS, SYS as GEN_SYS, _key, gen_one  # reuse
 from styling_headtohead import HARNESS_PROMPT, _clean_output
 
-ENDPOINT = "https://api.fireworks.ai/inference/v1/chat/completions"
-CLEAN_MODEL = "accounts/fireworks/models/deepseek-v4p1-flash-1017"
+ENDPOINT = "https://api.together.xyz/v1/chat/completions"
+CLEAN_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash-1017"
 
 _norm = lambda s: re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", s.lower())).strip()
 
@@ -36,6 +36,7 @@ def clean_one(raw):
                 ENDPOINT,
                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
                 json={"model": CLEAN_MODEL, "temperature": 0.2, "max_tokens": 1024,
+                      "reasoning": {"enabled": False},
                       "messages": [{"role": "system", "content": HARNESS_PROMPT},
                                    {"role": "user", "content": raw}]},
                 timeout=90,
